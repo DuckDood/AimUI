@@ -11,7 +11,73 @@
 struct progstate {
 	SDL_Window *window;
 	SDL_GLContext context;
+
+	GLuint quad_vao;
+
+	GLuint shader;
 };
+
+GLuint shader_program_from_paths(const char *vertex_shader, const char *fragment_shader) {
+	FILE *vertex_file = fopen(vertex_shader, "r");
+
+	fseek(vertex_file, 0, SEEK_END);
+	int vertex_file_size = ftell(vertex_file);
+	rewind(vertex_file);
+
+	char *vertex_shader_source = malloc(vertex_file_size + 1);
+
+	fread(vertex_shader_source, 1, vertex_file_size, vertex_file);
+	vertex_shader_source[vertex_file_size] = '\0';
+
+	fclose(vertex_file);
+
+	FILE *fragment_file = fopen(fragment_shader, "r");
+
+	fseek(fragment_file, 0, SEEK_END);
+	int fragment_file_size = ftell(fragment_file);
+	rewind(fragment_file);
+
+	char *fragment_shader_source = malloc(fragment_file_size + 1);
+
+	fread(fragment_shader_source, 1, fragment_file_size, fragment_file);
+	fragment_shader_source[fragment_file_size] = '\0';
+
+	fclose(fragment_file);
+
+	GLuint vertex_shader_id = glCreateShader(GL_VERTEX_SHADER);
+	GLuint fragment_shader_id = glCreateShader(GL_FRAGMENT_SHADER);
+
+	int compile_status;
+	char info_log[1024];
+
+	glShaderSource(vertex_shader_id, 1, (const char **)&vertex_shader_source, NULL);
+	glCompileShader(vertex_shader_id);
+
+	glGetShaderiv(vertex_shader_id, GL_COMPILE_STATUS, &compile_status);
+	if(!compile_status) {
+		glGetShaderInfoLog(vertex_shader_id, 1024, NULL, info_log);
+		fprintf(stderr, "Failed to compile vertex shader: %s\n", info_log);
+		return 0;
+	}
+
+	glShaderSource(fragment_shader_id, 1, (const char **)&fragment_shader_source, NULL);
+	glCompileShader(fragment_shader_id);
+
+	glGetShaderiv(fragment_shader_id, GL_COMPILE_STATUS, &compile_status);
+	if(!compile_status) {
+		glGetShaderInfoLog(fragment_shader_id, 1024, NULL, info_log);
+		fprintf(stderr, "Failed to compile fragment shader: %s\n", info_log);
+		return 0;
+	}
+
+	GLuint shader_program = glCreateProgram();
+	glAttachShader(shader_program, vertex_shader_id);
+	glAttachShader(shader_program, fragment_shader_id);
+
+	glLinkProgram(shader_program);
+
+	return shader_program;
+}
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	*appstate = calloc(1, sizeof(struct progstate));
@@ -43,6 +109,30 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 
 	gladLoadGL(SDL_GL_GetProcAddress);
 
+	glGenVertexArrays(1, &state->quad_vao);
+	glBindVertexArray(state->quad_vao);
+
+	GLuint quad_vbo;
+	glGenBuffers(1, &quad_vbo);
+	glBindBuffer(GL_ARRAY_BUFFER, quad_vbo);
+
+	GLfloat quad_verts[8] = {
+		-1,-1,
+		1,-1,
+		-1,1,
+		1,1,
+	};
+
+	glBufferData(GL_ARRAY_BUFFER, sizeof(quad_verts), quad_verts, GL_STATIC_DRAW);
+
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(GLfloat), (void*)0);
+	glEnableVertexAttribArray(0);
+	glBindVertexArray(0);
+
+
+	state->shader = shader_program_from_paths("src/main.vert", "src/main.frag");
+
+
 	return SDL_APP_CONTINUE;
 
 }
@@ -53,12 +143,21 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result) {
 	if(state == NULL) return;
 
 
+	SDL_GL_DestroyContext(state->context);
 	SDL_DestroyWindow(state->window);
+
+	free(state);
 	SDL_Quit();
 }
 
 SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 	struct progstate *state = appstate;
+
+	switch(event->type) {
+		case SDL_EVENT_QUIT:
+			return SDL_APP_SUCCESS;
+			break;
+	}
 
 	return SDL_APP_CONTINUE;
 }
@@ -68,6 +167,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glClearColor(1, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
 
+
+	glUseProgram(state->shader);
+	glBindVertexArray(state->quad_vao);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 6);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
