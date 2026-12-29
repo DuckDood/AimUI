@@ -3,6 +3,8 @@ precision mediump float;
 
 out vec4 FragColor;
 
+in vec2 eTexCoord;
+
 void main() {
-	FragColor = vec4(1.);
+	FragColor = vec4(eTexCoord, 0., 1.);
 }
