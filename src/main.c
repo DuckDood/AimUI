@@ -6,6 +6,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include <glad/gl.h>
+
 struct progstate {
 	SDL_Window *window;
 	SDL_GLContext context;
@@ -24,6 +26,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 		return SDL_APP_FAILURE;
 	}
 
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+
 	state->window = SDL_CreateWindow("aim", 800, 600, SDL_WINDOW_OPENGL);
 	if(state->window == NULL) {
 		fprintf(stderr, "Failed to create SDL3 window: %s\n", SDL_GetError());
@@ -36,7 +41,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 		return SDL_APP_FAILURE;
 	}
 
-	return SDL_APP_SUCCESS;
+	gladLoadGL(SDL_GL_GetProcAddress);
+
+	return SDL_APP_CONTINUE;
 
 }
 
@@ -58,6 +65,10 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
+	glClearColor(1, 0, 0, 1);
+	glClear(GL_COLOR_BUFFER_BIT);
 
+
+	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
 }

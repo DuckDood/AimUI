@@ -1,4 +1,4 @@
-all: obj/ build/ obj/main.c.o build/aim 
+all: obj/ build/ obj/gl.c.o obj/main.c.o build/aim 
 OSMODE := l
 
 obj/: 
@@ -15,19 +15,27 @@ else
 	mkdir build
 endif
 
-obj/main.c.o: src/main.c 
+obj/gl.c.o: glad/src/gl.c 
 ifeq (${OSMODE}, l)
-	${CC} src/main.c -c -o obj/main.c.o
+	${CC} glad/src/gl.c -c -o obj/gl.c.o -Iglad/include
 else
-	${CC} src/main.c -c -o obj/main.c.o
+	${CC} glad/src/gl.c -c -o obj/gl.c.o -Iglad/include
 endif
 
 
-build/aim: obj/main.c.o 
+obj/main.c.o: src/main.c 
 ifeq (${OSMODE}, l)
-	${CC} obj/main.c.o -o build/aim -lSDL3
+	${CC} src/main.c -c -o obj/main.c.o -Iglad/include
 else
-	${CC} obj/main.c.o -o build/aim -lSDL3
+	${CC} src/main.c -c -o obj/main.c.o -Iglad/include
+endif
+
+
+build/aim: obj/gl.c.o obj/main.c.o 
+ifeq (${OSMODE}, l)
+	${CC} obj/gl.c.o obj/main.c.o -o build/aim -lSDL3
+else
+	${CC} obj/gl.c.o obj/main.c.o -o build/aim -lSDL3
 endif
 
 
@@ -40,9 +48,14 @@ clean:
 gencommands:
 	mkdir emmgtemp
 ifeq (${OSMODE}, l)
-	clang src/main.c  -MJ emmgtemp/0.json -fsyntax-only
+	clang glad/src/gl.c  -Iglad/include -MJ emmgtemp/0.json -fsyntax-only
 else
-	clang src/main.c  -MJ emmgtemp/0.json -fsyntax-only
+	clang glad/src/gl.c  -Iglad/include -MJ emmgtemp/0.json -fsyntax-only
+endif
+ifeq (${OSMODE}, l)
+	clang src/main.c  -Iglad/include -MJ emmgtemp/1.json -fsyntax-only
+else
+	clang src/main.c  -Iglad/include -MJ emmgtemp/1.json -fsyntax-only
 endif
 # not cross platform here sad i think
 	echo [ > emmgtemp/[
