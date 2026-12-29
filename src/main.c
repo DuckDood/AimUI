@@ -1,4 +1,5 @@
 #include <SDL3/SDL_video.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -172,6 +173,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 
 	glUseProgram(state->shader);
+
+	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 0);
+	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 1, 1);
+
 	glBindVertexArray(state->quad_vao);
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 

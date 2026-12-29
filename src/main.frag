@@ -5,6 +5,9 @@ out vec4 FragColor;
 
 in vec2 eTexCoord;
 
+uniform vec2 uStartingUV;
+uniform vec2 uDimensionsUV;
+
 void main() {
-	FragColor = vec4(eTexCoord, 0., 1.);
+	FragColor = vec4(eTexCoord * uDimensionsUV + uStartingUV, 0., 1.);
 }
