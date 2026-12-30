@@ -16,7 +16,46 @@ struct progstate {
 	GLuint quad_vao;
 
 	GLuint shader;
+	GLuint atlas;
 };
+
+GLuint ppm_to_texture(const char *ppm_path) {
+	FILE *ppm_file = fopen(ppm_path, "r");
+
+	fseek(ppm_file, 0, SEEK_END);
+	int ppm_file_size = ftell(ppm_file);
+	rewind(ppm_file);
+
+	char *ppm_data = malloc(ppm_file_size + 1);
+
+	fread(ppm_data, 1, ppm_file_size, ppm_file);
+	ppm_data[ppm_file_size] = '\0';
+
+	fclose(ppm_file);
+
+	int width;
+	int height;
+	int data_start;
+	
+
+	
+	sscanf(ppm_data, "P6%d%d%*d%n", &width, &height, &data_start); // ppm will always put whitespace here so you can just get all 3 digits easy
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, ppm_data+data_start+1);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+
+	free(ppm_data);
+	return texture;
+}
 
 GLuint shader_program_from_paths(const char *vertex_shader, const char *fragment_shader) {
 	FILE *vertex_file = fopen(vertex_shader, "r");
@@ -135,6 +174,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 
 
 	state->shader = shader_program_from_paths("src/main.vert", "src/main.frag");
+	state->atlas = ppm_to_texture("atlas.ppm");
 
 
 	return SDL_APP_CONTINUE;
@@ -170,6 +210,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
+
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, state->atlas);
 
 
 	glUseProgram(state->shader);
