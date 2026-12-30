@@ -211,7 +211,7 @@ void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x,
 	glUseProgram(shader);
 
 	float ndc_dimension_x = 5 / 800. * scale;
-	float ndc_dimension_y = 6 / 600. * scale;
+	float ndc_dimension_y = 7 / 600. * scale;
 
 	x*=2;
 	y*=2;
@@ -232,6 +232,13 @@ void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x,
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
+void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
+	for(int i = 0; string[i]; ++i) {
+		if(string[i] == ' ') continue;
+		write_character_at_pos(shader, string[i], x + i, y, offset_x, offset_y, scale);
+	}
+}
+
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
 	glClearColor(1, 0, 1, 1);
@@ -242,17 +249,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->atlas);
 	glBindVertexArray(state->quad_vao);
 
-	write_character_at_pos(state->shader, 'h', 0, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'e', 1, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'l', 2, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'l', 3, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'o', 4, 0, 0, 0, 4);
-
-	write_character_at_pos(state->shader, 'w', 6, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'o', 7, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'r', 8, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'l', 9, 0, 0, 0, 4);
-	write_character_at_pos(state->shader, 'd', 10, 0, 0, 0, 4);
+	draw_string(state->shader, "hello world", 0, 0, 0, 0, 1);
 
 
 	/*glUseProgram(state->shader);
