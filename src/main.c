@@ -207,7 +207,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 	return SDL_APP_CONTINUE;
 }
 
-void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x, float offset_y, float scale) {
+void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
 	glUseProgram(shader);
 
 	float ndc_dimension_x = 5 / 800. * scale;
@@ -215,10 +215,8 @@ void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x,
 
 	x*=2;
 	y*=2;
-	x++;
-	y++;
 
-	glUniform2f(glGetUniformLocation(shader, "uPosition"), -1 + ndc_dimension_x * x  + offset_x,1 - ndc_dimension_y * y + offset_y);
+	glUniform2f(glGetUniformLocation(shader, "uPosition"), ndc_dimension_x * x + offset_x, ndc_dimension_y * y + offset_y);
 	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
 
 
@@ -233,9 +231,10 @@ void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x,
 }
 
 void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
-	for(int i = 0; string[i]; ++i) {
+	int string_length = strlen(string);
+	for(int i = 0; i < string_length; ++i) {
 		if(string[i] == ' ') continue;
-		write_character_at_pos(shader, string[i], x + i, y, offset_x, offset_y, scale);
+		write_character_at_pos(shader, string[i], x + (i + 0.5) - string_length/2., y, offset_x, offset_y, scale);
 	}
 }
 
@@ -249,7 +248,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->shader, "hello world", 0, 0, 0, 0, 1);
+	draw_string(state->shader, "hello world", 0, 0, 0, 0, 2);
 
 
 	/*glUseProgram(state->shader);
