@@ -41,10 +41,12 @@ GLuint ppm_to_texture(const char *ppm_path) {
 
 	
 	sscanf(ppm_data, "P6%d%d%*d%n", &width, &height, &data_start); // ppm will always put whitespace here so you can just get all 3 digits easy
+	printf("width: %d, height: %d, data_start: %d", width, height, data_start);
 
 	GLuint texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, ppm_data+data_start+1);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -210,8 +212,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
 	glUseProgram(shader);
 
-	float ndc_dimension_x = 5 / 800. * scale;
-	float ndc_dimension_y = 7 / 600. * scale;
+	float ndc_dimension_x = 6 / 800. * scale;
+	float ndc_dimension_y = 8 / 600. * scale;
 
 	x*=2;
 	y*=2;
@@ -220,21 +222,45 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
 
 
-	int index = toupper(c) - 65;
+	int index;
+	if(isalpha(c)) {
+		index = toupper(c) - 65;
+	} else if (isdigit(c)) {
+		index = c - 22;
+		printf("%d\n", index);
+	} else {
+		switch(c) {
+			case ' ':
+				index = 36;
+				break;
+			case '!':
+				index = 37;
+				break;
+			case ',':
+				index = 38;
+				break;
+		}
+	}
 
-	glUniform2f(glGetUniformLocation(shader, "uStartingUV"), 5 * index / 180., 1);
+	glUniform2f(glGetUniformLocation(shader, "uStartingUV"), 6 * index / 234., 1);
 
 
 
-	glUniform2f(glGetUniformLocation(shader, "uDimensionsUV"), 5 / 180.,-1);
+	glUniform2f(glGetUniformLocation(shader, "uDimensionsUV"), 6 / 234.,-1);
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
 void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
 	int string_length = strlen(string);
+	int orig_x = x;
 	for(int i = 0; i < string_length; ++i) {
-		if(string[i] == ' ') continue;
-		write_character_at_pos(shader, string[i], x + (i + 0.5) - string_length/2., y, offset_x, offset_y, scale);
+		if(string[i] == '\n') {
+			y--;
+			x = orig_x;
+			continue;
+		}
+		x++;
+		write_character_at_pos(shader, string[i], x - string_length/2., y, offset_x, offset_y, scale);
 	}
 }
 
@@ -248,17 +274,19 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->shader, "hello world", 0, 0, 0, 0, 2);
+	draw_string(state->shader, "Hello, world!\n0123456789\n\ni dont have any lowercase yet though", 0, 0, 0, 0, 2);
 
-
-	/*glUseProgram(state->shader);
+/*
+	glUseProgram(state->shader);
 
 	glUniform2f(glGetUniformLocation(state->shader, "uPosition"), 0, 0);
-	glUniform2f(glGetUniformLocation(state->shader, "uDimensions"), 5 / 799. * 10, 6 / 599. * 10);
+	glUniform2f(glGetUniformLocation(state->shader, "uDimensions"), 1,8./273);
 
-	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 1);
-	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 5 / 180., -1);*/
+	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 0);
+	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 1,1);
 
+
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);*/
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
