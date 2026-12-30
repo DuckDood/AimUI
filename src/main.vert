@@ -6,7 +6,10 @@ layout (location = 1) in vec2 aCoord;
 
 out vec2 eTexCoord;
 
+uniform vec2 uPosition;
+uniform vec2 uDimensions;
+
 void main() {
-	gl_Position = vec4(aPos * 0.5, 0., 1.);
+	gl_Position = vec4(aPos * uDimensions + uPosition, 0., 1.);
 	eTexCoord = aCoord;
 }

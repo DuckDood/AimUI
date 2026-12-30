@@ -1,4 +1,5 @@
 #include <SDL3/SDL_video.h>
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -206,23 +207,62 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 	return SDL_APP_CONTINUE;
 }
 
+void write_character_at_pos(GLuint shader, char c, int x, int y, float offset_x, float offset_y, float scale) {
+	glUseProgram(shader);
+
+	float ndc_dimension_x = 5 / 800. * scale;
+	float ndc_dimension_y = 6 / 600. * scale;
+
+	x*=2;
+	y*=2;
+	x++;
+	y++;
+
+	glUniform2f(glGetUniformLocation(shader, "uPosition"), -1 + ndc_dimension_x * x  + offset_x,1 - ndc_dimension_y * y + offset_y);
+	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
+
+
+	int index = toupper(c) - 65;
+
+	glUniform2f(glGetUniformLocation(shader, "uStartingUV"), 5 * index / 180., 1);
+
+
+
+	glUniform2f(glGetUniformLocation(shader, "uDimensionsUV"), 5 / 180.,-1);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
-	glClearColor(0, 0, 0, 1);
+	glClearColor(1, 0, 1, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
 
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, state->atlas);
-
-
-	glUseProgram(state->shader);
-
-	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 0);
-	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 1, 1);
-
 	glBindVertexArray(state->quad_vao);
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+	write_character_at_pos(state->shader, 'h', 0, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'e', 1, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'l', 2, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'l', 3, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'o', 4, 0, 0, 0, 4);
+
+	write_character_at_pos(state->shader, 'w', 6, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'o', 7, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'r', 8, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'l', 9, 0, 0, 0, 4);
+	write_character_at_pos(state->shader, 'd', 10, 0, 0, 0, 4);
+
+
+	/*glUseProgram(state->shader);
+
+	glUniform2f(glGetUniformLocation(state->shader, "uPosition"), 0, 0);
+	glUniform2f(glGetUniformLocation(state->shader, "uDimensions"), 5 / 799. * 10, 6 / 599. * 10);
+
+	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 1);
+	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 5 / 180., -1);*/
+
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
