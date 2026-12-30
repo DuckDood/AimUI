@@ -16,8 +16,10 @@ struct progstate {
 
 	GLuint quad_vao;
 
-	GLuint shader;
-	GLuint atlas;
+	GLuint text_shader;
+	GLuint text_atlas;
+
+	GLuint window_shader;
 };
 
 GLuint ppm_to_texture(const char *ppm_path) {
@@ -41,7 +43,6 @@ GLuint ppm_to_texture(const char *ppm_path) {
 
 	
 	sscanf(ppm_data, "P6%d%d%*d%n", &width, &height, &data_start); // ppm will always put whitespace here so you can just get all 3 digits easy
-	printf("width: %d, height: %d, data_start: %d", width, height, data_start);
 
 	GLuint texture;
 	glGenTextures(1, &texture);
@@ -176,8 +177,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	glBindVertexArray(0);
 
 
-	state->shader = shader_program_from_paths("src/main.vert", "src/main.frag");
-	state->atlas = ppm_to_texture("atlas.ppm");
+	state->text_shader = shader_program_from_paths("src/quad.vert", "src/text.frag");
+	state->text_atlas = ppm_to_texture("atlas.ppm");
+
+	state->window_shader = shader_program_from_paths("src/quad.vert", "src/window.frag");
 
 
 	return SDL_APP_CONTINUE;
@@ -227,7 +230,6 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 		index = toupper(c) - 65;
 	} else if (isdigit(c)) {
 		index = c - 22;
-		printf("%d\n", index);
 	} else {
 		switch(c) {
 			case ' ':
@@ -285,22 +287,26 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, state->atlas);
+	glBindTexture(GL_TEXTURE_2D, state->text_atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 2);
-
-/*
-	glUseProgram(state->shader);
-
-	glUniform2f(glGetUniformLocation(state->shader, "uPosition"), 0, 0);
-	glUniform2f(glGetUniformLocation(state->shader, "uDimensions"), 1,8./273);
-
-	glUniform2f(glGetUniformLocation(state->shader, "uStartingUV"), 0, 0);
-	glUniform2f(glGetUniformLocation(state->shader, "uDimensionsUV"), 1,1);
+	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 2);
 
 
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);*/
+	glUseProgram(state->window_shader);
+
+	glUniform2f(glGetUniformLocation(state->window_shader, "uPosition"), 0, 0);
+	glUniform2f(glGetUniformLocation(state->window_shader, "uDimensions"), 0.2, 0.5);
+
+	glUniform1f(glGetUniformLocation(state->window_shader, "uTitlebarCutoff"), 0.025);
+	glUniform1i(glGetUniformLocation(state->window_shader, "uTitlebarDirection"), 1);
+
+
+	glUniform4f(glGetUniformLocation(state->window_shader, "uBodyColor"), 0.2, 0.2, 0.2, 1);
+	glUniform4f(glGetUniformLocation(state->window_shader, "uTitleColor"), 0.2, 0.2, 0.7, 1);
+
+
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
