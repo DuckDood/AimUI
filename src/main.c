@@ -251,16 +251,30 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 }
 
 void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
-	int string_length = strlen(string);
+	int line_lengths[16];
+	line_lengths[0] = 0;
+	int line_top = 0;
+	{
+		for(int i = 0; string[i]; i++) {
+			line_lengths[line_top]++;
+			if(string[i] == '\n') {
+				line_top++;
+				line_lengths[line_top] = 0;
+			}
+		}
+	}
+
+	line_top = 0;
 	int orig_x = x;
-	for(int i = 0; i < string_length; ++i) {
+	for(int i = 0; string[i]; ++i) {
 		if(string[i] == '\n') {
 			y--;
 			x = orig_x;
+			line_top++;
 			continue;
 		}
 		x++;
-		write_character_at_pos(shader, string[i], x - string_length/2., y, offset_x, offset_y, scale);
+		write_character_at_pos(shader, string[i], x - line_lengths[line_top]/2., y, offset_x, offset_y, scale);
 	}
 }
 
@@ -274,7 +288,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->shader, "Hello, world!\n0123456789\n\ni dont have any lowercase yet though", 0, 0, 0, 0, 2);
+	draw_string(state->shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 2);
 
 /*
 	glUseProgram(state->shader);
