@@ -11,6 +11,7 @@
 
 #include <glad/gl.h>
 
+
 typedef struct {
 	float position_x;
 	float position_y;
@@ -22,6 +23,13 @@ typedef struct {
 
 	char *title;
 } aim_window;
+
+bool in_title_bar(float x, float y, aim_window window) {
+	return (x > window.position_x - window.size_x/2 &&
+	x < window.position_x + window.size_x/2 &&
+	y > window.position_y + window.size_y/2 - window.title_size * 2 &&
+	y < window.position_y + window.size_y/2);
+}
 
 struct progstate {
 	SDL_Window *window;
@@ -242,12 +250,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				mouse_x = mouse_x * 2 - 1;
 				mouse_y = -(mouse_y * 2 - 1);
 
-				if(
-						mouse_x > state->test_win.position_x - state->test_win.size_x/2 &&
-						mouse_x < state->test_win.position_x + state->test_win.size_x/2 &&
-						mouse_y > state->test_win.position_y + state->test_win.size_y/2 - state->test_win.title_size * 2 &&
-						mouse_y < state->test_win.position_y + state->test_win.size_y/2
-						) {
+				if(in_title_bar(mouse_x, mouse_y, state->test_win)) {
 					state->holding = true;
 				}
 			}
