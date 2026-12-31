@@ -276,7 +276,7 @@ void draw_string(GLuint shader, const char *string, int x, int y, float offset_x
 			continue;
 		}
 		x++;
-		write_character_at_pos(shader, string[i], x - line_lengths[line_top]/2., y, offset_x, offset_y, scale);
+		write_character_at_pos(shader, string[i], x - (line_lengths[line_top] + 1)/2., y, offset_x, offset_y, scale);
 	}
 }
 
@@ -307,6 +307,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	draw_string(state->text_shader, "window title", 0, 0, 0, 0.5 - 0.025 * 1, 600./8 * 0.025);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
