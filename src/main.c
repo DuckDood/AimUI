@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
@@ -34,6 +35,8 @@ struct progstate {
 	GLuint window_shader;
 
 	aim_window test_win;
+
+	bool holding;
 };
 
 GLuint ppm_to_texture(const char *ppm_path) {
@@ -203,6 +206,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	state->test_win.title_size = 0.025;
 	state->test_win.title = "TESTING WINDOW";
 
+	state->holding = false;
 
 	return SDL_APP_CONTINUE;
 
@@ -227,6 +231,49 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 	switch(event->type) {
 		case SDL_EVENT_QUIT:
 			return SDL_APP_SUCCESS;
+			break;
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+			{
+				float mouse_x, mouse_y;
+				SDL_GetMouseState(&mouse_x, &mouse_y);
+				mouse_x /= 800;
+				mouse_y /= 600;
+
+				mouse_x = mouse_x * 2 - 1;
+				mouse_y = -(mouse_y * 2 - 1);
+
+				if(
+						mouse_x > state->test_win.position_x - state->test_win.size_x &&
+						mouse_x < state->test_win.position_x + state->test_win.size_x &&
+						mouse_y > state->test_win.position_y + state->test_win.size_y - state->test_win.title_size &&
+						mouse_y < state->test_win.position_y + state->test_win.size_y
+						) {
+					state->holding = true;
+				}
+			}
+			break;
+		case SDL_EVENT_MOUSE_BUTTON_UP:
+			state->holding = false;
+			break;
+		case SDL_EVENT_MOUSE_MOTION:
+			if(state->holding) {
+				state->test_win.position_x += event->motion.xrel / 800 * 2;
+				state->test_win.position_y -= event->motion.yrel / 600 * 2;
+
+				if(state->test_win.position_y < -1 - state->test_win.size_y + state->test_win.title_size * 2) {
+					state->test_win.position_y = -1 - state->test_win.size_y + state->test_win.title_size * 2;
+				}
+				if(state->test_win.position_y > 1 - state->test_win.size_y) {
+					state->test_win.position_y = 1 - state->test_win.size_y;
+				}
+				if(state->test_win.position_x < -1 + state->test_win.size_x) {
+					state->test_win.position_x = -1 + state->test_win.size_y;
+				}
+				if(state->test_win.position_x > 1 - state->test_win.size_x) {
+					state->test_win.position_x = 1 - state->test_win.size_y;
+				}
+			}
+			
 			break;
 	}
 
