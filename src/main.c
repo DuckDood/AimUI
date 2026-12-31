@@ -48,7 +48,7 @@ GLuint ppm_to_texture(const char *ppm_path) {
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, ppm_data+data_start+1);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, ppm_data+data_start+1);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -221,6 +221,8 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 	x*=2;
 	y*=2;
 
+	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
+
 	glUniform2f(glGetUniformLocation(shader, "uPosition"), ndc_dimension_x * x + offset_x, ndc_dimension_y * y + offset_y);
 	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
 
@@ -295,8 +297,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 	glUseProgram(state->window_shader);
 
-	glUniform2f(glGetUniformLocation(state->window_shader, "uPosition"), 0, 0);
-	glUniform2f(glGetUniformLocation(state->window_shader, "uDimensions"), 0.2, 0.5);
+	glUniform2f(glGetUniformLocation(state->window_shader, "uPosition"), -0.5, 0.3);
+	glUniform2f(glGetUniformLocation(state->window_shader, "uDimensions"), 0.2, 0.3);
 
 	glUniform1f(glGetUniformLocation(state->window_shader, "uTitlebarCutoff"), 0.025);
 	glUniform1i(glGetUniformLocation(state->window_shader, "uTitlebarDirection"), 1);
@@ -307,7 +309,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(state->text_shader, "window title", 0, 0, 0, 0.5 - 0.025 * 1, 600./8 * 0.025);
+	draw_string(state->text_shader, "window title", 0, 0, -0.5, 0.3 + 0.3 - 0.025 * 1, 600./8 * 0.02);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
