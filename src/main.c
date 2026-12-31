@@ -201,8 +201,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 
 	state->test_win.position_x = 0;
 	state->test_win.position_y = 0;
-	state->test_win.size_x = 0.3;
-	state->test_win.size_y = 0.3;
+	state->test_win.size_x = 0.6;
+	state->test_win.size_y = 0.6;
 	state->test_win.title_size = 0.025;
 	state->test_win.title = "TESTING WINDOW";
 
@@ -243,10 +243,10 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				mouse_y = -(mouse_y * 2 - 1);
 
 				if(
-						mouse_x > state->test_win.position_x - state->test_win.size_x &&
-						mouse_x < state->test_win.position_x + state->test_win.size_x &&
-						mouse_y > state->test_win.position_y + state->test_win.size_y - state->test_win.title_size &&
-						mouse_y < state->test_win.position_y + state->test_win.size_y
+						mouse_x > state->test_win.position_x - state->test_win.size_x/2 &&
+						mouse_x < state->test_win.position_x + state->test_win.size_x/2 &&
+						mouse_y > state->test_win.position_y + state->test_win.size_y/2 - state->test_win.title_size * 2 &&
+						mouse_y < state->test_win.position_y + state->test_win.size_y/2
 						) {
 					state->holding = true;
 				}
@@ -260,17 +260,17 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				state->test_win.position_x += event->motion.xrel / 800 * 2;
 				state->test_win.position_y -= event->motion.yrel / 600 * 2;
 
-				if(state->test_win.position_y < -1 - state->test_win.size_y + state->test_win.title_size * 2) {
-					state->test_win.position_y = -1 - state->test_win.size_y + state->test_win.title_size * 2;
+				if(state->test_win.position_y < -1 - state->test_win.size_y/2 + state->test_win.title_size * 2) {
+					state->test_win.position_y = -1 - state->test_win.size_y/2 + state->test_win.title_size * 2;
 				}
-				if(state->test_win.position_y > 1 - state->test_win.size_y) {
-					state->test_win.position_y = 1 - state->test_win.size_y;
+				if(state->test_win.position_y > 1 - state->test_win.size_y/2) {
+					state->test_win.position_y = 1 - state->test_win.size_y/2;
 				}
-				if(state->test_win.position_x < -1 + state->test_win.size_x) {
-					state->test_win.position_x = -1 + state->test_win.size_y;
+				if(state->test_win.position_x < -1 + state->test_win.size_x/2) {
+					state->test_win.position_x = -1 + state->test_win.size_y/2;
 				}
-				if(state->test_win.position_x > 1 - state->test_win.size_x) {
-					state->test_win.position_x = 1 - state->test_win.size_y;
+				if(state->test_win.position_x > 1 - state->test_win.size_x/2) {
+					state->test_win.position_x = 1 - state->test_win.size_y/2;
 				}
 			}
 			
@@ -283,11 +283,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
 	glUseProgram(shader);
 
-	float ndc_dimension_x = 6 / 800. * scale;
-	float ndc_dimension_y = 8 / 600. * scale;
-
-	x*=2;
-	y*=2;
+	float ndc_dimension_x = 6 / 800. * scale * 2;
+	float ndc_dimension_y = 8 / 600. * scale * 2;
 
 	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
 
@@ -356,7 +353,7 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
 	glUniform2f(glGetUniformLocation(shader, "uPosition"), window.position_x, window.position_y);
 	glUniform2f(glGetUniformLocation(shader, "uDimensions"), window.size_x, window.size_y);
 
-	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), 0.025);
+	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), 0.05);
 	glUniform1i(glGetUniformLocation(shader, "uTitlebarDirection"), 1);
 
 
@@ -365,7 +362,7 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y - 0.025 * 1, 600./8 * 0.02);
+	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - 0.05/2, 600./8 * 0.02);
 }
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
@@ -378,7 +375,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->text_atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 2);
+	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 3);
 
 /*
 	glUseProgram(state->window_shader);
