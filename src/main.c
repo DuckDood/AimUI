@@ -45,6 +45,10 @@ struct progstate {
 	aim_window test_win;
 
 	bool holding;
+	float holding_x;
+	float holding_y;
+	float hold_win_x;
+	float hold_win_y;
 };
 
 GLuint ppm_to_texture(const char *ppm_path) {
@@ -252,6 +256,10 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
 				if(in_title_bar(mouse_x, mouse_y, state->test_win)) {
 					state->holding = true;
+					state->holding_x = mouse_x;
+					state->holding_y = mouse_y;
+					state->hold_win_x = state->test_win.position_x;
+					state->hold_win_y = state->test_win.position_y;
 				}
 			}
 			break;
@@ -260,8 +268,16 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 			break;
 		case SDL_EVENT_MOUSE_MOTION:
 			if(state->holding) {
-				state->test_win.position_x += event->motion.xrel / 800 * 2;
-				state->test_win.position_y -= event->motion.yrel / 600 * 2;
+				float mouse_x, mouse_y;
+				SDL_GetMouseState(&mouse_x, &mouse_y);
+				mouse_x /= 800;
+				mouse_y /= 600;
+
+				mouse_x = mouse_x * 2 - 1;
+				mouse_y = -(mouse_y * 2 - 1);
+
+				state->test_win.position_x = state->hold_win_x + mouse_x - state->holding_x;
+				state->test_win.position_y = state->hold_win_y + mouse_y - state->holding_y;
 
 				if(state->test_win.position_y < -1 - state->test_win.size_y/2 + state->test_win.title_size * 2) {
 					state->test_win.position_y = -1 - state->test_win.size_y/2 + state->test_win.title_size * 2;
