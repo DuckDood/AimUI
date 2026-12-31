@@ -1,4 +1,4 @@
-#include <window.h>
+#include <aim/window.h>
 
 bool in_title_bar(float x, float y, aim_window window) {
 	return (x > window.position_x - window.size_x/2 &&

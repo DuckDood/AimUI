@@ -9,8 +9,8 @@
 
 #include <glad/gl.h>
 
-#include <window.h>
-#include <text.h>
+#include <aim/window.h>
+#include <aim/text.h>
 
 struct progstate {
 	SDL_Window *window;
