@@ -10,6 +10,18 @@
 
 #include <glad/gl.h>
 
+typedef struct {
+	float position_x;
+	float position_y;
+
+	float size_x;
+	float size_y;
+
+	float title_size;
+
+	char *title;
+} aim_window;
+
 struct progstate {
 	SDL_Window *window;
 	SDL_GLContext context;
@@ -20,6 +32,8 @@ struct progstate {
 	GLuint text_atlas;
 
 	GLuint window_shader;
+
+	aim_window test_win;
 };
 
 GLuint ppm_to_texture(const char *ppm_path) {
@@ -182,6 +196,13 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 
 	state->window_shader = shader_program_from_paths("src/quad.vert", "src/window.frag");
 
+	state->test_win.position_x = 0;
+	state->test_win.position_y = 0;
+	state->test_win.size_x = 0.3;
+	state->test_win.size_y = 0.3;
+	state->test_win.title_size = 0.025;
+	state->test_win.title = "TESTING WINDOW";
+
 
 	return SDL_APP_CONTINUE;
 
@@ -282,6 +303,24 @@ void draw_string(GLuint shader, const char *string, int x, int y, float offset_x
 	}
 }
 
+void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
+	glUseProgram(shader);
+
+	glUniform2f(glGetUniformLocation(shader, "uPosition"), window.position_x, window.position_y);
+	glUniform2f(glGetUniformLocation(shader, "uDimensions"), window.size_x, window.size_y);
+
+	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), 0.025);
+	glUniform1i(glGetUniformLocation(shader, "uTitlebarDirection"), 1);
+
+
+	glUniform4f(glGetUniformLocation(shader, "uBodyColor"), 0.2, 0.2, 0.2, 1);
+	glUniform4f(glGetUniformLocation(shader, "uTitleColor"), 0.2, 0.2, 0.7, 1);
+
+
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y - 0.025 * 1, 600./8 * 0.02);
+}
+
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
 	glClearColor(1, 0, 1, 1);
@@ -294,7 +333,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 2);
 
-
+/*
 	glUseProgram(state->window_shader);
 
 	glUniform2f(glGetUniformLocation(state->window_shader, "uPosition"), -0.5, 0.3);
@@ -309,7 +348,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(state->text_shader, "window title", 0, 0, -0.5, 0.3 + 0.3 - 0.025 * 1, 600./8 * 0.02);
+	draw_string(state->text_shader, "window title", 0, 0, -0.5, 0.3 + 0.3 - 0.025 * 1, 600./8 * 0.02);*/
+
+	draw_window(state->window_shader, state->text_shader, state->test_win);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;
