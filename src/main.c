@@ -1,6 +1,4 @@
 #include <SDL3/SDL_video.h>
-#include <ctype.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -11,25 +9,8 @@
 
 #include <glad/gl.h>
 
-
-typedef struct {
-	float position_x;
-	float position_y;
-
-	float size_x;
-	float size_y;
-
-	float title_size;
-
-	char *title;
-} aim_window;
-
-bool in_title_bar(float x, float y, aim_window window) {
-	return (x > window.position_x - window.size_x/2 &&
-	x < window.position_x + window.size_x/2 &&
-	y > window.position_y + window.size_y/2 - window.title_size * 2 &&
-	y < window.position_y + window.size_y/2);
-}
+#include <window.h>
+#include <text.h>
 
 struct progstate {
 	SDL_Window *window;
@@ -299,90 +280,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 	return SDL_APP_CONTINUE;
 }
 
-void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
-	glUseProgram(shader);
 
-	float ndc_dimension_x = 6 / 800. * scale * 2;
-	float ndc_dimension_y = 8 / 600. * scale * 2;
-
-	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
-
-	glUniform2f(glGetUniformLocation(shader, "uPosition"), ndc_dimension_x * x + offset_x, ndc_dimension_y * y + offset_y);
-	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
-
-
-	int index;
-	if(isalpha(c)) {
-		index = toupper(c) - 65;
-	} else if (isdigit(c)) {
-		index = c - 22;
-	} else {
-		switch(c) {
-			case ' ':
-				index = 36;
-				break;
-			case '!':
-				index = 37;
-				break;
-			case ',':
-				index = 38;
-				break;
-		}
-	}
-
-	glUniform2f(glGetUniformLocation(shader, "uStartingUV"), 6 * index / 234., 1);
-
-
-
-	glUniform2f(glGetUniformLocation(shader, "uDimensionsUV"), 6 / 234.,-1);
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-}
-
-void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
-	int line_lengths[16];
-	line_lengths[0] = 0;
-	int line_top = 0;
-	{
-		for(int i = 0; string[i]; i++) {
-			line_lengths[line_top]++;
-			if(string[i] == '\n') {
-				line_top++;
-				line_lengths[line_top] = 0;
-			}
-		}
-	}
-
-	line_top = 0;
-	int orig_x = x;
-	for(int i = 0; string[i]; ++i) {
-		if(string[i] == '\n') {
-			y--;
-			x = orig_x;
-			line_top++;
-			continue;
-		}
-		x++;
-		write_character_at_pos(shader, string[i], x - (line_lengths[line_top] + 1)/2., y, offset_x, offset_y, scale);
-	}
-}
-
-void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
-	glUseProgram(shader);
-
-	glUniform2f(glGetUniformLocation(shader, "uPosition"), window.position_x, window.position_y);
-	glUniform2f(glGetUniformLocation(shader, "uDimensions"), window.size_x, window.size_y);
-
-	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), 0.05);
-	glUniform1i(glGetUniformLocation(shader, "uTitlebarDirection"), 1);
-
-
-	glUniform4f(glGetUniformLocation(shader, "uBodyColor"), 0.2, 0.2, 0.2, 1);
-	glUniform4f(glGetUniformLocation(shader, "uTitleColor"), 0.2, 0.2, 0.7, 1);
-
-
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - 0.05/2, 600./8 * 0.02);
-}
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct progstate *state = appstate;
@@ -395,23 +293,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindVertexArray(state->quad_vao);
 
 	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 3);
-
-/*
-	glUseProgram(state->window_shader);
-
-	glUniform2f(glGetUniformLocation(state->window_shader, "uPosition"), -0.5, 0.3);
-	glUniform2f(glGetUniformLocation(state->window_shader, "uDimensions"), 0.2, 0.3);
-
-	glUniform1f(glGetUniformLocation(state->window_shader, "uTitlebarCutoff"), 0.025);
-	glUniform1i(glGetUniformLocation(state->window_shader, "uTitlebarDirection"), 1);
-
-
-	glUniform4f(glGetUniformLocation(state->window_shader, "uBodyColor"), 0.2, 0.2, 0.2, 1);
-	glUniform4f(glGetUniformLocation(state->window_shader, "uTitleColor"), 0.2, 0.2, 0.7, 1);
-
-
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(state->text_shader, "window title", 0, 0, -0.5, 0.3 + 0.3 - 0.025 * 1, 600./8 * 0.02);*/
 
 	draw_window(state->window_shader, state->text_shader, state->test_win);
 

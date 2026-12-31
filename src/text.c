@@ -1,0 +1,69 @@
+#include <text.h>
+#include <ctype.h>
+
+void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
+	glUseProgram(shader);
+
+	float ndc_dimension_x = 6 / 800. * scale * 2;
+	float ndc_dimension_y = 8 / 600. * scale * 2;
+
+	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
+
+	glUniform2f(glGetUniformLocation(shader, "uPosition"), ndc_dimension_x * x + offset_x, ndc_dimension_y * y + offset_y);
+	glUniform2f(glGetUniformLocation(shader, "uDimensions"), ndc_dimension_x, ndc_dimension_y);
+
+
+	int index;
+	if(isalpha(c)) {
+		index = toupper(c) - 65;
+	} else if (isdigit(c)) {
+		index = c - 22;
+	} else {
+		switch(c) {
+			case ' ':
+				index = 36;
+				break;
+			case '!':
+				index = 37;
+				break;
+			case ',':
+				index = 38;
+				break;
+		}
+	}
+
+	glUniform2f(glGetUniformLocation(shader, "uStartingUV"), 6 * index / 234., 1);
+
+
+
+	glUniform2f(glGetUniformLocation(shader, "uDimensionsUV"), 6 / 234.,-1);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
+	int line_lengths[16];
+	line_lengths[0] = 0;
+	int line_top = 0;
+	{
+		for(int i = 0; string[i]; i++) {
+			line_lengths[line_top]++;
+			if(string[i] == '\n') {
+				line_top++;
+				line_lengths[line_top] = 0;
+			}
+		}
+	}
+
+	line_top = 0;
+	int orig_x = x;
+	for(int i = 0; string[i]; ++i) {
+		if(string[i] == '\n') {
+			y--;
+			x = orig_x;
+			line_top++;
+			continue;
+		}
+		x++;
+		write_character_at_pos(shader, string[i], x - (line_lengths[line_top] + 1)/2., y, offset_x, offset_y, scale);
+	}
+}

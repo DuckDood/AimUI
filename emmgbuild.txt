@@ -4,6 +4,7 @@ dir build
 compiler ${CC}
 linker ${CC}
 
+srcflag -Iinclude
 srcflag -Iglad/include
 buildflag -lSDL3
 
@@ -11,6 +12,9 @@ srcdir glad/src
 src gl.c
 
 srcdir src
+
+src window.c
+src text.c
 
 src main.c
 
