@@ -8,10 +8,12 @@ static void get_string_info(const char *string, int *line_lengths, int line_leng
 	
 	*lines = 0;
 
+	string--;
 	do {
 		string++;
 		this_line_length++;
 		if(*string == '\n' || *string == '\0') {
+			if(*string == '\0') this_line_length--;
 			if(*lines < line_lengths_size) {
 				line_lengths[*lines] = this_line_length;
 			}
@@ -78,7 +80,7 @@ void draw_string(GLuint shader, const char *string, int x, int y, float offset_x
 			line_top++;
 			continue;
 		}
+		write_character_at_pos(shader, string[i], x - (line_lengths[line_top]-1)/2., y, offset_x, offset_y, scale);
 		x++;
-		write_character_at_pos(shader, string[i], x - (line_lengths[line_top] + 1)/2., y, offset_x, offset_y, scale);
 	}
 }
