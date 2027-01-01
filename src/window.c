@@ -23,11 +23,11 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window, float scr
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - window.title_size/2 - 2/600., 600./8 * window.title_size/2 / 1.2, screen_width, screen_height);
+	draw_string(text_shader, window.title, window.position_x, window.position_y + window.size_y/2 - window.title_size/2 - 2/600., 600./8 * window.title_size/2 / 1.2, screen_width, screen_height);
 
 	aim_widget widget;
 	widget.type = AIM_WIDGET_TEXT;
 	widget.text = "widget example 123";
 
-	draw_string_bounds(text_shader, widget.text, 0, 0, window.position_x, window.position_y - window.title_size/2, 2, window.size_x - 0.05, window.size_y - window.title_size - 0.05, 0, screen_width, screen_height);
+	draw_string_bounds(text_shader, widget.text, window.position_x, window.position_y - window.title_size/2, 2, window.size_x - 0.05, window.size_y - window.title_size - 0.05, 0, screen_width, screen_height);
 }

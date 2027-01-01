@@ -306,7 +306,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->text_atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 3, state->screen_width, state->screen_height);
+	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 3, state->screen_width, state->screen_height);
 
 	draw_window(state->window_shader, state->text_shader, state->test_win, state->screen_width, state->screen_height);
 
