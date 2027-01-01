@@ -10,6 +10,8 @@ uniform vec2 uPosition;
 uniform vec2 uDimensions;
 
 void main() {
-	gl_Position = vec4(aPos * uDimensions * 0.5 + uPosition, 0., 1.);
+	vec2 aspectVector = vec2(1./(800./600.), 1);
+	
+	gl_Position = vec4(aPos * aspectVector * uDimensions * 0.5 + uPosition * aspectVector, 0., 1.);
 	eTexCoord = aCoord;
 }

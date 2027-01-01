@@ -28,7 +28,7 @@ static void get_string_info(const char *string, int *line_lengths, int line_leng
 void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
 	glUseProgram(shader);
 
-	float ndc_dimension_x = 6 / 800. * scale * 2;
+	float ndc_dimension_x = 6 / 800. * scale * 2 * (800./600.);
 	float ndc_dimension_y = 8 / 600. * scale * 2;
 
 	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
@@ -90,7 +90,7 @@ void draw_string_bounds(GLuint shader, const char *string, int x, int y, float o
 	int lines;
 	get_string_info(string, line_lengths, 16, &max_line_length, &lines);
 
-	float line_length_world = max_line_length * 6/800. * 2;
+	float line_length_world = max_line_length * 6/800. * 2 * (800./600.);
 	float line_height_world = (lines) * 8/600. * 2;
 
 	float scale_x = bound_x / line_length_world;

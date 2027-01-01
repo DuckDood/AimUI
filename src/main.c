@@ -232,7 +232,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				mouse_x /= 800;
 				mouse_y /= 600;
 
-				mouse_x = mouse_x * 2 - 1;
+				mouse_x = (mouse_x * 2 - 1) * (800./600.);
 				mouse_y = -(mouse_y * 2 - 1);
 
 				if(in_title_bar(mouse_x, mouse_y, state->test_win)) {
@@ -254,7 +254,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				mouse_x /= 800;
 				mouse_y /= 600;
 
-				mouse_x = mouse_x * 2 - 1;
+				mouse_x = (mouse_x * 2 - 1) * (800./600.);
 				mouse_y = -(mouse_y * 2 - 1);
 
 				state->test_win.position_x = state->hold_win_x + mouse_x - state->holding_x;
@@ -266,11 +266,11 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				if(state->test_win.position_y > 1 - state->test_win.size_y/2) {
 					state->test_win.position_y = 1 - state->test_win.size_y/2;
 				}
-				if(state->test_win.position_x < -1 + state->test_win.size_x/2) {
-					state->test_win.position_x = -1 + state->test_win.size_y/2;
+				if(state->test_win.position_x < (800./600.) * (-1 + (600./800.) * state->test_win.size_x/2)) {
+					state->test_win.position_x = (800./600.) * (-1 + (600./800.) * state->test_win.size_y/2);
 				}
-				if(state->test_win.position_x > 1 - state->test_win.size_x/2) {
-					state->test_win.position_x = 1 - state->test_win.size_y/2;
+				if(state->test_win.position_x > (800./600.) * (1 - (600./800.) * state->test_win.size_x/2)) {
+					state->test_win.position_x = (800./600.) * (1 - (600./800.) * state->test_win.size_y/2);
 				}
 			}
 			
