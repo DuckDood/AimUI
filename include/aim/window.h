@@ -1,6 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include <aim/text.h>
+#include <aim/widget.h>
 
 typedef struct {
 	float position_x;

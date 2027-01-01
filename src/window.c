@@ -3,7 +3,7 @@
 bool in_title_bar(float x, float y, aim_window window) {
 	return (x > window.position_x - window.size_x/2 &&
 	x < window.position_x + window.size_x/2 &&
-	y > window.position_y + window.size_y/2 - window.title_size * 2 &&
+	y > window.position_y + window.size_y/2 - window.title_size &&
 	y < window.position_y + window.size_y/2);
 }
 
