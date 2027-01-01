@@ -13,7 +13,7 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
 	glUniform2f(glGetUniformLocation(shader, "uPosition"), window.position_x, window.position_y);
 	glUniform2f(glGetUniformLocation(shader, "uDimensions"), window.size_x, window.size_y);
 
-	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), 0.05);
+	glUniform1f(glGetUniformLocation(shader, "uTitlebarCutoff"), window.title_size);
 	glUniform1i(glGetUniformLocation(shader, "uTitlebarDirection"), 1);
 
 
@@ -22,8 +22,5 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
 
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - 0.05/2, 600./8 * 0.02);
-
-	draw_string_bounds(text_shader, "test text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\n", 0, 0, window.position_x, window.position_y - window.title_size, 1, window.size_x, window.size_y-window.title_size*2, 0);
-	//draw_string_bounds(text_shader, "hello, world", 0, 0, window.position_x, window.position_y, window.size_x, window.size_y, 0);
+	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - window.title_size/2 - 2/600., 600./8 * window.title_size/2 / 1.2);
 }
