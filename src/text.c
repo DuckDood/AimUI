@@ -1,5 +1,28 @@
 #include <aim/text.h>
 #include <ctype.h>
+#include <stdio.h>
+
+static void get_string_info(const char *string, int *line_lengths, int line_lengths_size, int *max_line_length, int *lines) {
+	*max_line_length = 0;
+	int this_line_length = 0;
+	
+	*lines = 0;
+
+	do {
+		string++;
+		this_line_length++;
+		if(*string == '\n' || *string == '\0') {
+			if(*lines < line_lengths_size) {
+				line_lengths[*lines] = this_line_length;
+			}
+			if(this_line_length > *max_line_length) {
+				*max_line_length = this_line_length;
+			}
+			(*lines)++;
+			this_line_length = 0;
+		}
+	} while(*string);
+}
 
 void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
 	glUseProgram(shader);
@@ -42,19 +65,11 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 
 void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
 	int line_lengths[16];
-	line_lengths[0] = 0;
-	int line_top = 0;
-	{
-		for(int i = 0; string[i]; i++) {
-			line_lengths[line_top]++;
-			if(string[i] == '\n') {
-				line_top++;
-				line_lengths[line_top] = 0;
-			}
-		}
-	}
+	int max_line_length;
+	int lines;
+	get_string_info(string, line_lengths, 16, &max_line_length, &lines);
 
-	line_top = 0;
+	int line_top = 0;
 	int orig_x = x;
 	for(int i = 0; string[i]; ++i) {
 		if(string[i] == '\n') {
