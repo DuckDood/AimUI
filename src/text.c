@@ -132,13 +132,14 @@ void draw_string_bounds(GLuint shader, const char *string, float offset_x, float
 
 	float line_length_world = max_line_length * 6/screen_width * 2 * (screen_width/screen_height);
 	float line_height_world = (lines) * 8/screen_height * 2;
-
+	
 	float scale_x = bound_x / line_length_world;
 	float scale_y = bound_y / line_height_world;
 	float scale = scale_x < scale_y? scale_x : scale_y;
 	scale = scale > max_scale? max_scale : scale;
 
-
+	bound_x -= 6/screen_width * 2 * (screen_width/screen_height) * scale;
+	bound_y -= 8/screen_height * 2 * scale;// * (screen_width/screen_height);
 
 	int line = 0;
 	int x = 0;
