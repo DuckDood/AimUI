@@ -16,6 +16,9 @@ struct progstate {
 	SDL_Window *window;
 	SDL_GLContext context;
 
+	float screen_width;
+	float screen_height;
+
 	GLuint quad_vao;
 
 	GLuint text_shader;
@@ -149,7 +152,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 
-	state->window = SDL_CreateWindow("aim", 800, 600, SDL_WINDOW_OPENGL);
+	state->screen_width = 1800;
+	state->screen_height = 600;
+	state->window = SDL_CreateWindow("aim", state->screen_width, state->screen_height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 	if(state->window == NULL) {
 		fprintf(stderr, "Failed to create SDL3 window: %s\n", SDL_GetError());
 		return SDL_APP_FAILURE;
@@ -225,14 +230,21 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 		case SDL_EVENT_QUIT:
 			return SDL_APP_SUCCESS;
 			break;
+		case SDL_EVENT_WINDOW_RESIZED:
+			state->screen_width = event->window.data1;
+			state->screen_height = event->window.data2;
+			glViewport(0, 0, state->screen_width, state->screen_height);
+			break;
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 			{
 				float mouse_x, mouse_y;
 				SDL_GetMouseState(&mouse_x, &mouse_y);
-				mouse_x /= 800;
-				mouse_y /= 600;
+				mouse_x /= state->screen_width;
+				mouse_y /= state->screen_height;
 
-				mouse_x = (mouse_x * 2 - 1) * (800./600.);
+				float aspect_ratio = state->screen_width / state->screen_height;
+
+				mouse_x = (mouse_x * 2 - 1) * aspect_ratio;
 				mouse_y = -(mouse_y * 2 - 1);
 
 				if(in_title_bar(mouse_x, mouse_y, state->test_win)) {
@@ -251,10 +263,12 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 			if(state->holding) {
 				float mouse_x, mouse_y;
 				SDL_GetMouseState(&mouse_x, &mouse_y);
-				mouse_x /= 800;
-				mouse_y /= 600;
+				mouse_x /= state->screen_width;
+				mouse_y /= state->screen_height;
 
-				mouse_x = (mouse_x * 2 - 1) * (800./600.);
+				float aspect_ratio = state->screen_width / state->screen_height;
+
+				mouse_x = (mouse_x * 2 - 1) * aspect_ratio;
 				mouse_y = -(mouse_y * 2 - 1);
 
 				state->test_win.position_x = state->hold_win_x + mouse_x - state->holding_x;
@@ -266,11 +280,11 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				if(state->test_win.position_y > 1 - state->test_win.size_y/2) {
 					state->test_win.position_y = 1 - state->test_win.size_y/2;
 				}
-				if(state->test_win.position_x < (800./600.) * (-1 + (600./800.) * state->test_win.size_x/2)) {
-					state->test_win.position_x = (800./600.) * (-1 + (600./800.) * state->test_win.size_y/2);
+				if(state->test_win.position_x < aspect_ratio * (-1 + (1/aspect_ratio) * state->test_win.size_x/2)) {
+					state->test_win.position_x = aspect_ratio * (-1 + (1/aspect_ratio) * state->test_win.size_y/2);
 				}
-				if(state->test_win.position_x > (800./600.) * (1 - (600./800.) * state->test_win.size_x/2)) {
-					state->test_win.position_x = (800./600.) * (1 - (600./800.) * state->test_win.size_y/2);
+				if(state->test_win.position_x > aspect_ratio * (1 - (1/aspect_ratio) * state->test_win.size_x/2)) {
+					state->test_win.position_x = aspect_ratio * (1 - (1/aspect_ratio) * state->test_win.size_y/2);
 				}
 			}
 			
@@ -292,9 +306,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	glBindTexture(GL_TEXTURE_2D, state->text_atlas);
 	glBindVertexArray(state->quad_vao);
 
-	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 3);
+	draw_string(state->text_shader, "Hello, world!\n0123456789\n\ni only have uppercase letters\nand the ! and , punctuation marks so far", 0, 0, 0, 0, 3, state->screen_width, state->screen_height);
 
-	draw_window(state->window_shader, state->text_shader, state->test_win);
+	draw_window(state->window_shader, state->text_shader, state->test_win, state->screen_width, state->screen_height);
 
 	SDL_GL_SwapWindow(state->window);
 	return SDL_APP_CONTINUE;

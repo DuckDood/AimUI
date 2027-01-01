@@ -25,11 +25,13 @@ static void get_string_info(const char *string, int *line_lengths, int line_leng
 	} while(*string);
 }
 
-void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale) {
+void write_character_at_pos(GLuint shader, char c, float x, float y, float offset_x, float offset_y, float scale, float screen_width, float screen_height) {
 	glUseProgram(shader);
 
-	float ndc_dimension_x = 6 / 800. * scale * 2 * (800./600.);
-	float ndc_dimension_y = 8 / 600. * scale * 2;
+	float ndc_dimension_x = 6 / screen_width * scale * 2 * (screen_width/screen_height);
+	float ndc_dimension_y = 8 / screen_height * scale * 2;
+
+	glUniform1f(glGetUniformLocation(shader, "uAspectRatio"), screen_width/screen_height);
 
 	glUniform4f(glGetUniformLocation(shader, "uColor"), 1, 1, 1, 1);
 
@@ -64,7 +66,7 @@ void write_character_at_pos(GLuint shader, char c, float x, float y, float offse
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
-void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale) {
+void draw_string(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float scale, float screen_width, float screen_height) {
 	int line_lengths[16];
 	int max_line_length;
 	int lines;
@@ -79,19 +81,19 @@ void draw_string(GLuint shader, const char *string, int x, int y, float offset_x
 			line_top++;
 			continue;
 		}
-		write_character_at_pos(shader, string[i], x - (line_lengths[line_top]-1)/2., y, offset_x, offset_y, scale);
+		write_character_at_pos(shader, string[i], x - (line_lengths[line_top]-1)/2., y, offset_x, offset_y, scale, screen_width, screen_height);
 		x++;
 	}
 }
 
-void draw_string_bounds(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float max_scale, float bound_x, float bound_y, int alignment) {
+void draw_string_bounds(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float max_scale, float bound_x, float bound_y, int alignment, float screen_width, float screen_height) {
 	int line_lengths[16];
 	int max_line_length;
 	int lines;
 	get_string_info(string, line_lengths, 16, &max_line_length, &lines);
 
-	float line_length_world = max_line_length * 6/800. * 2 * (800./600.);
-	float line_height_world = (lines) * 8/600. * 2;
+	float line_length_world = max_line_length * 6/screen_width * 2 * (screen_width/screen_height);
+	float line_height_world = (lines) * 8/screen_height * 2;
 
 	float scale_x = bound_x / line_length_world;
 	float scale_y = bound_y / line_height_world;
@@ -109,7 +111,7 @@ void draw_string_bounds(GLuint shader, const char *string, int x, int y, float o
 			line++;
 			continue;
 		}
-		write_character_at_pos(shader, string[i], x, y, offset_x-bound_x/2 + 6./800*scale, offset_y + bound_y/2 - 8./600 * scale, scale);
+		write_character_at_pos(shader, string[i], x, y, offset_x-bound_x/2 + 6./screen_width*scale, offset_y + bound_y/2 - 8./screen_height * scale, scale, screen_width, screen_height);
 		x++;
 	}
 }

@@ -16,4 +16,4 @@ typedef struct {
 
 bool in_title_bar(float x, float y, aim_window window);
 
-void draw_window(GLuint shader, GLuint text_shader, aim_window window);
+void draw_window(GLuint shader, GLuint text_shader, aim_window window, float screen_width, float screen_height);
