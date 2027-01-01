@@ -196,7 +196,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	state->test_win.position_y = 0;
 	state->test_win.size_x = 0.6;
 	state->test_win.size_y = 0.6;
-	state->test_win.title_size = 0.025;
+	state->test_win.title_size = 0.06;
 	state->test_win.title = "TESTING WINDOW";
 
 	state->holding = false;
@@ -260,8 +260,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 				state->test_win.position_x = state->hold_win_x + mouse_x - state->holding_x;
 				state->test_win.position_y = state->hold_win_y + mouse_y - state->holding_y;
 
-				if(state->test_win.position_y < -1 - state->test_win.size_y/2 + state->test_win.title_size * 2) {
-					state->test_win.position_y = -1 - state->test_win.size_y/2 + state->test_win.title_size * 2;
+				if(state->test_win.position_y < -1 - state->test_win.size_y/2 + state->test_win.title_size) {
+					state->test_win.position_y = -1 - state->test_win.size_y/2 + state->test_win.title_size;
 				}
 				if(state->test_win.position_y > 1 - state->test_win.size_y/2) {
 					state->test_win.position_y = 1 - state->test_win.size_y/2;
