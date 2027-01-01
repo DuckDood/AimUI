@@ -23,4 +23,7 @@ void draw_window(GLuint shader, GLuint text_shader, aim_window window) {
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 	draw_string(text_shader, window.title, 0, 0, window.position_x, window.position_y + window.size_y/2 - 0.05/2, 600./8 * 0.02);
+
+	draw_string_bounds(text_shader, "test text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\ntest text test text test text test text\n", 0, 0, window.position_x, window.position_y - window.title_size, 1, window.size_x, window.size_y-window.title_size*2, 0);
+	//draw_string_bounds(text_shader, "hello, world", 0, 0, window.position_x, window.position_y, window.size_x, window.size_y, 0);
 }

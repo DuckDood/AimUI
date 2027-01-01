@@ -84,3 +84,34 @@ void draw_string(GLuint shader, const char *string, int x, int y, float offset_x
 		x++;
 	}
 }
+
+void draw_string_bounds(GLuint shader, const char *string, int x, int y, float offset_x, float offset_y, float max_scale, float bound_x, float bound_y, int alignment) {
+	int line_lengths[16];
+	int max_line_length;
+	int lines;
+	get_string_info(string, line_lengths, 16, &max_line_length, &lines);
+
+	float line_length_world = max_line_length * 6/800. * 2;
+	float line_height_world = (lines) * 8/600. * 2;
+
+	float scale_x = bound_x / line_length_world;
+	float scale_y = bound_y / line_height_world;
+	float scale = scale_x < scale_y? scale_x : scale_y;
+	scale = scale > max_scale? max_scale : scale;
+
+
+
+	int line = 0;
+	int orig_x = x;
+	for(int i = 0; string[i]; ++i) {
+		if(string[i] == '\n') {
+			y--;
+			x = orig_x;
+			line++;
+			continue;
+		}
+		printf("line length lines: %d\n", line_lengths[lines]);
+		write_character_at_pos(shader, string[i], x, y, offset_x-bound_x/2 + 6./800*scale, offset_y + bound_y/2 - 8./600 * scale, scale);
+		x++;
+	}
+}
