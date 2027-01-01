@@ -1,6 +1,5 @@
 #include <aim/text.h>
 #include <ctype.h>
-#include <stdio.h>
 
 static void get_string_info(const char *string, int *line_lengths, int line_lengths_size, int *max_line_length, int *lines) {
 	*max_line_length = 0;
@@ -110,7 +109,6 @@ void draw_string_bounds(GLuint shader, const char *string, int x, int y, float o
 			line++;
 			continue;
 		}
-		printf("line length lines: %d\n", line_lengths[lines]);
 		write_character_at_pos(shader, string[i], x, y, offset_x-bound_x/2 + 6./800*scale, offset_y + bound_y/2 - 8./600 * scale, scale);
 		x++;
 	}
